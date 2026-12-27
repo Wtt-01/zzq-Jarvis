@@ -1,0 +1,4 @@
+Syncopate font
+Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved.
+Available under the Apache License, Version 2.0 (see Syncopate-LICENSE.txt in this folder).
+Source: https://github.com/google/fonts/tree/main/apache/syncopate
