@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+/models/
+/python/
+/dist/
+/build/
+*.log
+config.json
+mihome.json
+.DS_Store
+platform/win/ChineseSimplified.isl
