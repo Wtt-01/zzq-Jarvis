@@ -10,7 +10,7 @@ os.environ.setdefault("JARVIS_STAY_ON", "1")
 
 
 class Silent:
-    def __init__(self, samplerate, blocksize, channels, dtype, callback):
+    def __init__(self, samplerate, blocksize, channels, dtype, callback, **kwargs):
         self.cb, self.bs = callback, blocksize
 
     def __enter__(self):

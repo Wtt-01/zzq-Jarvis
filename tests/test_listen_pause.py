@@ -13,7 +13,7 @@ mic48 = resample_poly(mic16, 3, 1).astype(np.float32) + np.random.default_rng(0)
 START = threading.Event()
 
 class FakeDuplex:
-    def __init__(self, samplerate, blocksize, channels, dtype, callback): self.cb, self.bs = callback, blocksize
+    def __init__(self, samplerate, blocksize, channels, dtype, callback, **kwargs): self.cb, self.bs = callback, blocksize
     def __enter__(self):
         def run():
             START.wait()

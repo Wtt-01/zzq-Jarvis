@@ -13,7 +13,7 @@ mic48 = resample_poly(mic16, 3, 1).astype(np.float32) + np.random.default_rng(0)
 DELAY = 1440  # 30 ms at 48 kHz
 
 class FakeDuplex:
-    def __init__(self, samplerate, blocksize, channels, dtype, callback): self.cb, self.bs = callback, blocksize
+    def __init__(self, samplerate, blocksize, channels, dtype, callback, **kwargs): self.cb, self.bs = callback, blocksize
     def __enter__(self):
         def run():
             echo = np.zeros(len(mic48) + DELAY + self.bs, np.float32)
@@ -25,7 +25,8 @@ class FakeDuplex:
                 time.sleep(self.bs / 48000)
         threading.Thread(target=run, daemon=True).start(); return self
     def __exit__(self, *a): pass
-sys.modules["sounddevice"] = types.SimpleNamespace(Stream=FakeDuplex)
+sys.modules["sounddevice"] = types.SimpleNamespace(Stream=FakeDuplex, default=types.SimpleNamespace(device=(0, 0)),
+                                                   query_devices=lambda i: {"name": "fake"})
 from jarvis import service
 
 async def main():

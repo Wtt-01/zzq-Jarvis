@@ -13,8 +13,6 @@ Events (on_event(name, data)):
   timeout   woke but nothing followed
 """
 import os, re
-import queue
-import threading
 import time
 import numpy as np
 from . import models
@@ -66,23 +64,6 @@ class VoiceEngine:
         self.ring_pos = 0
         self.log = []
         self.voice = None           # voiceprint.Voiceprint, set by the service: only the user's voice counts
-        # Everything that runs the ASR model (wake verification, command transcription) happens on this
-        # single worker, in order. The audio thread only runs wake + VAD (a few ms per second of sound),
-        # so a transcription never stalls capture, barge-in or the next wake match.
-        self._jobs = queue.Queue()
-        threading.Thread(target=self._work, daemon=True).start()
-
-    def _work(self):
-        while True:
-            fn, args = self._jobs.get()
-            try:
-                fn(*args)
-            except Exception as ex:
-                print(f"engine job failed: {type(ex).__name__}: {ex}", flush=True)
-
-    def _enqueue(self, fn, *args):
-        self._jobs.put((fn, args))
-
     # -- app hooks -------------------------------------------------------
     def now(self):
         return self.n / models.SR
@@ -164,13 +145,12 @@ class VoiceEngine:
             pre = self._span(max(0.0, start - self.pad), start)   # silero tends to clip the first syllable
             if os.environ.get("JARVIS_DEBUG_HEARD", "1") == "1":
                 print(f"vad seg {len(core) / models.SR:.2f}s (vad start {seg.start / models.SR:.2f}, est {start:.2f})", flush=True)
-            self._enqueue(self._on_segment, np.concatenate([pre, core]), start - len(pre) / models.SR, t)
+            self._on_segment(np.concatenate([pre, core]), start - len(pre) / models.SR, t)
 
         if self.state == "awake" and self.verify_at is not None:
             self.wake_peak = max(self.wake_peak, getattr(self.wake, "score", 0.0))
             if t >= self.verify_at:
-                vt, self.verify_at = self.verify_at, None
-                self._enqueue(self._verify, vt)
+                self._verify(t)
 
         if self.state == "awake" and self.pending_ack and self.ack_at and t >= self.ack_at and not speaking_now:
             self.pending_ack, self.ack_at = False, None     # bare wake after a pause: answer "Yes?" now
@@ -402,7 +382,7 @@ class VoiceEngine:
             if float(np.sqrt(np.mean(samples ** 2))) > max(0.012, 1.5 * self.echo_ratio * self.ref_rms):
                 self._barge(t, "voice")
                 self.cut_from = None
-                self._enqueue(self._on_segment, samples, start, t)
+                self._on_segment(samples, start, t)
         # other segments while thinking/speaking are echo or noise: ignore
 
     def _is_echo(self, cmd):
