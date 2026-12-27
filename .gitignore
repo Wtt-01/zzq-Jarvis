@@ -1,13 +1,62 @@
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Python ----
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.python-version
 .venv/
 venv/
-/models/
-/python/
-/dist/
+env/
+ENV/
 /build/
-*.log
+/dist/
+/pyinstaller/
+
+# ---- secrets and local configuration (never commit) ----
+.env
+.env.*
+!.env.example
 config.json
 mihome.json
-.DS_Store
+*.local.json
+*.secret
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# ---- runtime data, logs, databases ----
+*.log
+logs/
+*.sqlite
+*.sqlite3
+*.db
+.jarvis/
+/data/
+/tmp/
+/tmp*/
+
+# ---- models downloaded by app/install.py (models-bundle/silero_vad.onnx is intentionally tracked) ----
+/models/
+
+# ---- JavaScript ----
+node_modules/
+npm-debug.log*
+
+# ---- packaging / manual backups ----
+/dist/
+/build/
+*.orig-backup
+
+# ---- upstream installer kept out of the repo ----
 platform/win/ChineseSimplified.isl
