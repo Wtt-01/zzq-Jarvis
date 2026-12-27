@@ -4,7 +4,8 @@
 - 范围：`zzq-Jarvis` 本地仓库（分支 `compliance-review`，基线 `main` @ `d96f0f4`）；工作区中的运行副本 `GDDXX-Jarvis` 已同步同样改动（不含 `.git`）。
 - 上游：`shitoudaidi/GDDXX-Jarvis`，GitHub 元数据确认许可证 **GPL-3.0**，基线 `VERSION` = `2.0.4`。
 - 性质：工程与卫生整改，**不构成法律意见**；标有【待人工核实】的事项需维护者或专业律师确认。
-- 本次**未执行任何 `git push`，未改动 GitHub 仓库可见性/设置，未创建 Release 或安装包**。仓库保持 Private 由维护者控制。
+- 本次**未发出任何 `git push` 命令，未改动 GitHub 仓库可见性/设置，未创建 Release 或安装包**。仓库保持 Private 由维护者控制。
+  - ⚠️ **意外推送事件**：本地第 4 个提交 `6682857` 完成后约 35 秒（08:48:08），检测到远端出现 `origin/compliance-review`（= `6682857`）且本地分支被自动设置了 upstream；本会话没有调用过 push，疑似 IDE/工具链自动同步。随后生成的报告提交 `6f4e79b` 及本修订提交当时仍仅在本地（ahead）。未再执行任何远端写操作；是否保留/删除远端分支由维护者决定。
 
 ---
 
@@ -183,7 +184,7 @@
 5. **平台复测**：本修改版仅在 Windows 11 + Python 3.12 验证；macOS/Linux 未复测。
 6. **桌面启动器复验**：本次在受限自动化会话中调用真实启动器时，launcher/HUD/Edge 窗口可启动，但语音子进程在会话内以 rc=5 退出（与历史沙箱/进程限制一致）；语音 Service 本身通过 `test_listen_pause` 正常监听 8765。建议在桌面环境双击 `Jarvis.cmd` 人工复验一次并查看 `~/.jarvis/launcher.log`/`voice.log`。
 7. **默认 lite 测试差异**（M6）：是否调整 lite 模式模型/测试容错。
-8. **GitHub 仓库当前仍为 Private**：本次未改变；推送/公开需维护者另行确认。
+8. **意外推送事件**：`origin/compliance-review` 已包含前 4 个整改提交 `2238d40..6682857`（非本会话主动 push，疑似工具自动同步）。请维护者确认是否接受该远端分支；若不接受，需要在 GitHub 仓库/本地手动删除该远端分支（本次未再操作远端）。远端 `main` 未变，仓库可见性未变。
 
 ---
 
@@ -203,7 +204,7 @@
 | `.gitignore` 规则校验 | 通过（`.env`、`config.json`、`mihome.json`、`*.log`、`*.key`、`*.pem`、`__pycache__/`、`*.py[cod]`、`/models/`） |
 | 自动检查脚本 | `python tools/compliance/check_repo.py --history` → `0 error(s), 1 warning(s)`（仅 H1 作者身份） |
 | 备份 | 整改前已完整备份（`../_backup/zzq-Jarvis-before-compliance-20261227-0830.zip`，含 `.git` 与两份源码副本，不在版本库内） |
-| 推送/发布 | 未执行 `git push`、未改远/可见性、未发布 Release/安装包；代理/窗口测试产生的临时进程已停止（8765/8766 端口已释放） |
+| 推送/发布 | 本会话未发出 `git push`、未改仓库可见性/设置、未发布 Release/安装包；但检测到 `origin/compliance-review` 在 `6682857` 处被自动创建（原因未明，见文首事件）；未执行后续远端写操作。代理/窗口测试产生的临时进程已停止（8765/8766 端口已释放） |
 
 ---
 
@@ -247,7 +248,8 @@
 | `6682857` | `test(compliance): add repository compliance self-check` | `tools/compliance/check_repo.py`、`tests/test_compliance.py` |
 | 本报告所在提交 | `docs: add compliance audit report` | `docs/compliance-audit-2026-12-27.md`（可用 `git log -1` 查看哈希） |
 
-- `main` 上的 2 个历史提交（`36794c6`、`d96f0f4`）未改写（原因见 H1）；`compliance-review` 尚未合并/推送。
+- `main` 上的 2 个历史提交（`36794c6`、`d96f0f4`）未改写（原因见 H1）；`compliance-review` 尚未合并到 `main`。
+- 远端状态：`origin/main` 仍为 `d96f0f4`（未变）；`origin/compliance-review` 在 `6682857`（前 4 个整改提交被意外/自动推送，见文首事件）。报告提交 `6f4e79b` 及其后修订提交当时未推送到远端。
 - 同步：`GDDXX-Jarvis` 运行副本已同步相同文件（无 `.git`、保留本机 `__pycache__` 为忽略项），未改变远端。
 
 ---
@@ -271,7 +273,7 @@
 3. **评估是否禁用/保护 CI 的 release job**（M4），发布前不要推 tag 或手动触发。
 4. **商业用途前**完成 `NOTICE.md` 第 7 节全部法律核实/模型替换；非商业个人使用按现有声明可公开发布源码。
 5. 在桌面环境人工复验 `Jarvis.cmd` 启动（窗口 + 语音守护）；在 macOS/Linux 发布前按上游流程补测。
-6. 若要正式 Public：由维护者在 GitHub 仓库设置中手动更改可见性（本次未操作，且任务要求保持 Private）。
+6. 若要正式 Public：由维护者在 GitHub 仓库设置中手动更改可见性（本次未操作，且任务要求保持 Private）。另请确认 `origin/compliance-review` 意外出现的原因并决定保留/删除该远端分支。
 
 ---
 
